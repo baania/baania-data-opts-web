@@ -69,6 +69,21 @@ function dateInputToEpoch(value: string): number {
   return Math.floor(d.getTime() / 1000)
 }
 
+// epoch seconds → YYYYMMDD (รูปแบบ image_path_id)
+function epochToPathId(epochSec: number): string {
+  const d = new Date((epochSec || Math.floor(Date.now() / 1000)) * 1000)
+  const yyyy = d.getFullYear()
+  const mm = String(d.getMonth() + 1).padStart(2, '0')
+  const dd = String(d.getDate()).padStart(2, '0')
+  return `${yyyy}${mm}${dd}`
+}
+
+// ดึงเลขวันที่ (YYYYMMDD) จาก URL รูปบน CDN เช่น .../b21/article/20261208/main/...
+function pathIdFromUrl(url: string): string {
+  const m = url.match(/\/article\/(\d{8})\//)
+  return m ? m[1] : ''
+}
+
 // ── Small field components ─────────────────────────────────────────────
 function Field({
   label,
@@ -377,17 +392,10 @@ export default function CreateArticle() {
 
   // ── Build payload ────────────────────────────────────────────────────
   const buildPayload = (): ArticlePayload => {
-    const category = categories
-      .filter((c) => selectedCategoryIds.includes(s(c.id)))
-      .map((c) => ({
-        id: s(c.id),
-        title_th: s(c.title_th),
-        title_en: s(c.title_en),
-        slug_th: s(c.slug_th),
-        slug_en: s(c.slug_en),
-        parent_id: s(c.parent_id),
-        level: typeof c.level === 'number' ? c.level : undefined
-      }))
+    // ยกหมวดหมู่ที่เลือกมาทั้งก้อน (object เต็มตามที่ API ส่งมา)
+    const category = categories.filter((c) =>
+      selectedCategoryIds.includes(s(c.id))
+    )
 
     // รวมรูปตามลำดับ: รูปแรก = main (ปก/แสดงในรายการ) ที่เหลือ = content
     const cleanImages: ArticleImage[] = []
@@ -408,6 +416,16 @@ export default function CreateArticle() {
         })
       )
 
+    const dateArticleSec =
+      dateInputToEpoch(dateInput) || Math.floor(Date.now() / 1000)
+
+    // image_path_id = เลขวันที่ของโฟลเดอร์รูปจริงบน CDN (ดึงจาก URL รูป)
+    // ถ้าไม่มีรูปที่มี path รูปแบบนี้ ใช้วันที่ของบทความแทน
+    const imagePathId =
+      pathIdFromUrl(s(mainImage.url)) ||
+      contentImages.map((im) => pathIdFromUrl(s(im.url))).find(Boolean) ||
+      epochToPathId(dateArticleSec)
+
     const data: ArticleData = {
       title: title.trim(),
       alias: alias.trim() || slugify(title),
@@ -415,8 +433,7 @@ export default function CreateArticle() {
       status,
       body,
       data_source: dataSource.trim(),
-      date_article:
-        dateInputToEpoch(dateInput) || Math.floor(Date.now() / 1000),
+      date_article: dateArticleSec,
       url: {
         alias_th: aliasTh.trim() || slugify(title),
         alias_en: aliasEn.trim()
@@ -429,7 +446,7 @@ export default function CreateArticle() {
       images: cleanImages
     }
 
-    return { data, action_type: 'edit' }
+    return { data, action_type: 'edit', image_path_id: imagePathId }
   }
 
   // ── Submit ───────────────────────────────────────────────────────────

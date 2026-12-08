@@ -77,4 +77,5 @@ export interface ArticleCategoryDoc {
 export interface ArticlePayload {
   data: ArticleData
   action_type?: string
+  image_path_id?: string // YYYYMMDD — โฟลเดอร์วันที่ของรูปบน CDN
 }
