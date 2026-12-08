@@ -10,6 +10,8 @@ import UpdateProject from '../pages/projects/UpdateProject'
 import ListDeveloper from '../pages/developers/ListDeveloper'
 import CreateUnittype from '../pages/unittypes/CreateUnittype'
 import ListUnittype from '../pages/unittypes/ListUnittype'
+import ListArticle from '../pages/articles/ListArticle'
+import CreateArticle from '../pages/articles/CreateArticle'
 
 export default function AppRoutes() {
   return (
@@ -34,6 +36,9 @@ export default function AppRoutes() {
             element={<CreateUnittype />}
           />
           <Route path='/edit-unittype/:id' element={<CreateUnittype />} />
+          <Route path='/articles' element={<ListArticle />} />
+          <Route path='/create-article' element={<CreateArticle />} />
+          <Route path='/edit-article/:id' element={<CreateArticle />} />
         </Route>
       </Route>
 

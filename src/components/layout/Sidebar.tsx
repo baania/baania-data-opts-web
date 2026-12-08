@@ -6,7 +6,8 @@ import {
   Database,
   Building2,
   Building,
-  Home
+  Home,
+  Newspaper
 } from 'lucide-react'
 
 export default function Sidebar() {
@@ -17,6 +18,7 @@ export default function Sidebar() {
     { name: 'โครงการ', href: '/projects', icon: Building2 },
     { name: 'แบบบ้าน', href: '/unittypes', icon: Home },
     { name: 'ผู้พัฒนาโครงการ', href: '/developers', icon: Building },
+    { name: 'บทความ', href: '/articles', icon: Newspaper },
     { name: 'Users', href: '#', icon: Users },
     { name: 'Data Management', href: '#', icon: Database },
     { name: 'Settings', href: '#', icon: Settings }
