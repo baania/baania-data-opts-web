@@ -39,6 +39,15 @@ type TabType = 'basic' | 'content' | 'images' | 'seo'
 const s = (v: unknown): string =>
   typeof v === 'string' ? v : v == null ? '' : String(v)
 
+// ค่าเริ่มต้นของ array ระดับ data ที่ backend/ต้นทางคาดหวัง (ส่งไปทุกครั้ง)
+const makeDefaultExtraArrays = () => ({
+  project: [] as unknown[],
+  files: [] as unknown[],
+  province: [] as unknown[],
+  neighbor: [] as unknown[],
+  recommend: [{}, {}, {}, {}] as unknown[]
+})
+
 // Slugify a title → alias. Keeps Thai chars, collapses whitespace to hyphens.
 function slugify(input: string): string {
   return input
@@ -230,6 +239,9 @@ export default function CreateArticle() {
   })
   const [contentImages, setContentImages] = useState<ArticleImage[]>([])
   const [selectedCategoryIds, setSelectedCategoryIds] = useState<string[]>([])
+  // array ระดับ data (project/files/province/neighbor/recommend) — ไม่มี UI แก้
+  // คงค่าเดิมเมื่อแก้ไข, ใช้ default เมื่อสร้างใหม่
+  const [extraArrays, setExtraArrays] = useState(makeDefaultExtraArrays)
 
   // Category options
   const [categories, setCategories] = useState<ArticleCategoryDoc[]>([])
@@ -300,6 +312,15 @@ export default function CreateArticle() {
           ? d.category.map((c) => s(c?.id)).filter(Boolean)
           : []
       )
+      // คงค่า array เดิมไว้ถ้ามี ไม่งั้นใช้ default
+      const def = makeDefaultExtraArrays()
+      setExtraArrays({
+        project: Array.isArray(d.project) ? d.project : def.project,
+        files: Array.isArray(d.files) ? d.files : def.files,
+        province: Array.isArray(d.province) ? d.province : def.province,
+        neighbor: Array.isArray(d.neighbor) ? d.neighbor : def.neighbor,
+        recommend: Array.isArray(d.recommend) ? d.recommend : def.recommend
+      })
     } catch (err) {
       console.error('Failed to load article:', err)
       setError(getApiErrorMessage(err, 'ไม่สามารถโหลดข้อมูลบทความได้'))
@@ -443,7 +464,12 @@ export default function CreateArticle() {
         description: metaDescription.trim()
       },
       category,
-      images: cleanImages
+      images: cleanImages,
+      project: extraArrays.project,
+      files: extraArrays.files,
+      province: extraArrays.province,
+      neighbor: extraArrays.neighbor,
+      recommend: extraArrays.recommend
     }
 
     return { data, action_type: 'edit', image_path_id: imagePathId }
