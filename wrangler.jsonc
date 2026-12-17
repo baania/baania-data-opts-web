@@ -7,5 +7,7 @@
     "directory": "./dist",
     // React Router: ส่ง index.html (200) สำหรับ path ที่ไม่ตรงไฟล์จริง
     "not_found_handling": "single-page-application"
-  }
+  },
+  // จำเป็นสำหรับคำสั่ง preview/deploy ของ Workers Builds (block ว่างได้)
+  "previews": {}
 }
