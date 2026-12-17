@@ -172,6 +172,11 @@ const inputClass =
   'w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400 text-sm bg-white'
 
 const num = (v: string) => (v === '' ? 0 : Number(v) || 0)
+// ว่างหรือ 0 -> null (ไม่งั้นส่งเป็นตัวเลข)
+const numOrNull = (v: string): number | null => {
+  const n = num(v)
+  return n === 0 ? null : n
+}
 
 type TabKey = 'detail' | 'price' | 'facility' | 'images' | 'video' | 'status'
 type DeveloperSel = {
@@ -601,30 +606,30 @@ export default function CreateUnittype() {
           keyId: developer.keyId
         },
         general: {
-          num_unit: num(general.num_unit),
+          num_unit: numOrNull(general.num_unit),
           highlight: general.highlight,
           detail: general.detail,
           status: general.status
         },
         detail: {
-          num_bed: num(detail.num_bed),
-          num_bath: num(detail.num_bath),
-          num_floor: num(detail.num_floor),
-          num_parking: num(detail.num_parking),
-          area_usable: num(detail.area_usable),
-          num_maid: num(detail.num_maid),
-          num_kitchen: num(detail.num_kitchen),
-          num_living: num(detail.num_living),
-          num_dinning: num(detail.num_dinning),
-          num_guest: num(detail.num_guest),
-          num_aircond: num(detail.num_aircond),
-          num_util: num(detail.num_util),
-          num_storage: num(detail.num_storage),
+          num_bed: numOrNull(detail.num_bed),
+          num_bath: numOrNull(detail.num_bath),
+          num_floor: numOrNull(detail.num_floor),
+          num_parking: numOrNull(detail.num_parking),
+          area_usable: numOrNull(detail.area_usable),
+          num_maid: numOrNull(detail.num_maid),
+          num_kitchen: numOrNull(detail.num_kitchen),
+          num_living: numOrNull(detail.num_living),
+          num_dinning: numOrNull(detail.num_dinning),
+          num_guest: numOrNull(detail.num_guest),
+          num_aircond: numOrNull(detail.num_aircond),
+          num_util: numOrNull(detail.num_util),
+          num_storage: numOrNull(detail.num_storage),
           is_half_floor: detail.is_half_floor,
           area_land: {
-            rai: num(detail.rai),
-            ngan: num(detail.ngan),
-            wa: num(detail.wa)
+            rai: numOrNull(detail.rai),
+            ngan: numOrNull(detail.ngan),
+            wa: numOrNull(detail.wa)
           }
         },
         meta: {
@@ -633,8 +638,7 @@ export default function CreateUnittype() {
         },
         financial: {
           // ราคาเริ่มต้น กรอก 0 หรือว่าง -> ส่ง null
-          price_start:
-            num(financial.price_start) > 0 ? num(financial.price_start) : null,
+          price_start: numOrNull(financial.price_start),
           not_show_start_price: financial.not_show_start_price,
           start_price_not_found: financial.start_price_not_found
         },
